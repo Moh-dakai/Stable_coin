@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/600-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+:root {
+  --paper: #FBF7F0;
+  --paper-raised: #FFFFFF;
+  --ink: #201E1B;
+  --ink-muted: #756E60;
+  --indigo: #24355E;
+  --indigo-light: #3F5389;
+  --indigo-pale: #E7EAF2;
+  --ochre: #D98D46;
+  --ochre-pale: #F6E4CE;
+  --success: #4F7A5C;
+  --success-pale: #E4EEE6;
+  --border: #E4DCCB;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-indigo: var(--indigo);
+  --color-indigo-light: var(--indigo-light);
+  --color-indigo-pale: var(--indigo-pale);
+  --color-ochre: var(--ochre);
+  --color-ochre-pale: var(--ochre-pale);
+  --color-success: var(--success);
+  --color-success-pale: var(--success-pale);
+  --color-border: var(--border);
+  --font-display: "Fraunces", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Ledger card: perforated top edge, evokes a market receipt / invoice strip */
+.ledger-edge {
+  background-image: radial-gradient(circle at 6px 0px, var(--paper) 5px, transparent 5.5px);
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+  background-position: top left;
+}

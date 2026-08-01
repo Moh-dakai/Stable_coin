@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the browser bundle at build time -- must be a URL the
+        # user's browser can reach, so keep this as localhost.
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    environment:
+      # Used only for server-side (SSR) requests inside the container network.
+      API_URL_INTERNAL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
