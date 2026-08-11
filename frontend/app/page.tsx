@@ -43,7 +43,7 @@ export default async function OverviewPage() {
               className="flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
             >
               <ArrowDownLeft size={16} strokeWidth={2.5} />
-              Request payment
+              View transactions
             </Link>
           </div>
         </div>
