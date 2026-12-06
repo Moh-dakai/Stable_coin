@@ -194,6 +194,16 @@ export default function SendPage() {
               {receipt.settlement_seconds}s. Invoice {receipt.transaction.invoice_no} added to your
               transactions.
             </p>
+            {receipt.explorer_url && (
+              <a
+                href={receipt.explorer_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-indigo hover:underline"
+              >
+                View settlement on Stellar testnet ↗
+              </a>
+            )}
             <button
               onClick={() => {
                 setStep("details");

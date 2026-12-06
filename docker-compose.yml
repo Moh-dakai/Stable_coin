@@ -1,6 +1,11 @@
 services:
   backend:
     build: ./backend
+    env_file:
+      # Optional: created by backend/scripts/setup_testnet.py. Without it the
+      # backend runs on the simulated settlement rail.
+      - path: ./backend/.env
+        required: false
     ports:
       - "8000:8000"
 

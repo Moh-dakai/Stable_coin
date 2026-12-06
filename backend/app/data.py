@@ -42,7 +42,12 @@ credit_profile = CreditProfile(
 _invoice_counter = {"n": 149}
 
 
+def peek_invoice_no() -> str:
+    """The invoice number the next settled payment will get, without consuming it."""
+    return f"INV-{_invoice_counter['n']:04d}"
+
+
 def next_invoice_no() -> str:
-    n = _invoice_counter["n"]
+    invoice_no = peek_invoice_no()
     _invoice_counter["n"] += 1
-    return f"INV-{n:04d}"
+    return invoice_no

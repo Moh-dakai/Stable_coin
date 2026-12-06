@@ -20,6 +20,7 @@ class Transaction(BaseModel):
     date: str
     status: Literal["settled", "pending"]
     invoice_no: str
+    stellar_tx_hash: str | None = None
 
 
 class Merchant(BaseModel):
@@ -58,3 +59,14 @@ class PaymentReceipt(BaseModel):
     risk_score: float
     settlement_seconds: float
     steps: list[SettlementStep]
+    rail: Literal["stellar-testnet", "simulated"] = "simulated"
+    usdc_amount: str | None = None
+    stellar_tx_hash: str | None = None
+    explorer_url: str | None = None
+
+
+class SettlementInfo(BaseModel):
+    rail: Literal["stellar-testnet", "simulated"]
+    asset: str | None = None
+    treasury_account: str | None = None
+    ngn_per_usdc: str | None = None
