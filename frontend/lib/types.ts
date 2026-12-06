@@ -10,6 +10,7 @@ export type Transaction = {
   date: string;
   status: TxStatus;
   invoice_no: string;
+  stellar_tx_hash: string | null;
 };
 
 export type Merchant = {
@@ -48,6 +49,10 @@ export type PaymentReceipt = {
   risk_score: number;
   settlement_seconds: number;
   steps: SettlementStep[];
+  rail: "stellar-testnet" | "simulated";
+  usdc_amount: string | null;
+  stellar_tx_hash: string | null;
+  explorer_url: string | null;
 };
 
 export function formatCurrency(amount: number, currency: string = "NGN") {

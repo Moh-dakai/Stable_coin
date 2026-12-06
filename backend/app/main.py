@@ -3,8 +3,9 @@ from datetime import date
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import data
-from .models import Merchant, Transaction, CreditProfile, Destination, PaymentRequest, PaymentReceipt
+from . import data, stellar_rail
+from .models import (Merchant, Transaction, CreditProfile, Destination, PaymentRequest, PaymentReceipt,
+                     SettlementInfo, SettlementStep)
 from .settlement import score_risk, run_settlement, compute_fee
 
 app = FastAPI(title="Fasa API", description="Cross-border settlement API for informal trade payments")
@@ -42,6 +43,20 @@ def get_credit_profile():
     return data.credit_profile
 
 
+@app.get("/api/settlement", response_model=SettlementInfo)
+def get_settlement_info():
+    """Which rail payments settle on -- useful for checking a deployment is wired to Stellar."""
+    rail = stellar_rail.get_rail()
+    if rail is None:
+        return SettlementInfo(rail="simulated")
+    return SettlementInfo(
+        rail="stellar-testnet",
+        asset=f"{rail.usdc.code}:{rail.usdc.issuer}",
+        treasury_account=rail.treasury.public_key,
+        ngn_per_usdc=str(stellar_rail.ngn_per_usdc()),
+    )
+
+
 @app.post("/api/payments", response_model=PaymentReceipt)
 def send_payment(req: PaymentRequest):
     if req.amount <= 0:
@@ -58,8 +73,27 @@ def send_payment(req: PaymentRequest):
     if risk > 0.9:
         raise HTTPException(status_code=422, detail="Payment flagged for manual review")
 
-    steps, settlement_seconds = run_settlement(req.amount, destination.currency)
     fee = compute_fee(req.amount)
+    invoice_no = data.peek_invoice_no()
+    rail = stellar_rail.get_rail()
+
+    if rail is None:
+        steps, settlement_seconds = run_settlement(req.amount, destination.currency)
+        settlement = None
+    else:
+        usdc_amount = stellar_rail.ngn_to_usdc(req.amount)
+        try:
+            settlement = rail.pay(destination.id, usdc_amount, memo=invoice_no)
+        except stellar_rail.SettlementError as e:
+            # Nothing moved on-chain, so nothing is debited or recorded.
+            raise HTTPException(status_code=502, detail=f"Settlement failed: {e}") from e
+        settlement_seconds = settlement.seconds
+        steps = [
+            SettlementStep(label="Received", detail="Local currency debited from sender balance"),
+            SettlementStep(label="Converted", detail=f"NGN {req.amount:,} converted to {usdc_amount} USDC"),
+            SettlementStep(label="Settled", detail=f"USDC paid on Stellar testnet in ledger {settlement.ledger}"),
+            SettlementStep(label="Delivered", detail=f"Paid out as {destination.currency} at destination"),
+        ]
 
     tx = Transaction(
         id=f"t{len(data.transactions) + 1}",
@@ -70,6 +104,7 @@ def send_payment(req: PaymentRequest):
         date=date.today().isoformat(),
         status="settled",
         invoice_no=data.next_invoice_no(),
+        stellar_tx_hash=settlement.tx_hash if settlement else None,
     )
     data.transactions.insert(0, tx)
     data.merchant.balance -= (req.amount + fee)
@@ -80,4 +115,8 @@ def send_payment(req: PaymentRequest):
         risk_score=risk,
         settlement_seconds=settlement_seconds,
         steps=steps,
+        rail="stellar-testnet" if settlement else "simulated",
+        usdc_amount=str(settlement.usdc_amount) if settlement else None,
+        stellar_tx_hash=settlement.tx_hash if settlement else None,
+        explorer_url=settlement.explorer_url if settlement else None,
     )
